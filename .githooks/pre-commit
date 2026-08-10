@@ -1,0 +1,31 @@
+#!/bin/sh
+# pre-commit — 데이터 유출 차단 + 위키 정합성 검사
+# 활성화: git config core.hooksPath .githooks
+set -e
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$STAGED" ] && exit 0
+
+# ── 1. 데이터 파일 차단 ─────────────────────────────────────
+# 빅카인즈 기사 원문은 재배포 불가. public repo라 되돌릴 수 없다.
+BLOCKED=$(echo "$STAGED" | grep -Ei '\.(xls|xlsx|csv|tsv|parquet|duckdb|db|sqlite3?|jsonl)$|^data/|^raw/' || true)
+if [ -n "$BLOCKED" ]; then
+    echo "✖ 커밋 거부 — 데이터 파일이 staged 되어 있다:" >&2
+    echo "$BLOCKED" | sed 's/^/    /' >&2
+    echo "  데이터는 ~/data/crypto-regime-kr/ 에 둔다 (config/paths.yaml)." >&2
+    echo "  정말 필요하면(스키마 예시 등) git commit --no-verify + PR에서 사유 설명." >&2
+    exit 1
+fi
+
+# ── 2. 위키 변경 시 레지스트리 파서 검증 ────────────────────
+if echo "$STAGED" | grep -q '^wiki/.*\.md$'; then
+    if command -v python3 >/dev/null 2>&1; then
+        if ! python3 tools/parse_registry.py wiki/ --check >/dev/null 2>&1; then
+            echo "✖ 커밋 거부 — 위키 레지스트리 검증 실패:" >&2
+            python3 tools/parse_registry.py wiki/ --check 2>&1 | sed 's/^/    /' >&2 || true
+            exit 1
+        fi
+    fi
+fi
+
+exit 0
