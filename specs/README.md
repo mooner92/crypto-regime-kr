@@ -12,6 +12,7 @@ Phase 구분은 [[ADR-K003-단계적코퍼스]]. **Phase 1은 덤프로 한다. 
 | [0001](SPEC-0001-dump-audit-and-loader.md) | 덤프 적재 + 감사 — **Phase 1 생산 코퍼스** | `grilled` (2차 심문) | **덤프 전송 ★** |
 | [0002](SPEC-0002-archive-mutability.md) | 아카이브 가변성·삭제 계측 (CHK-007) | `grilled` | 덤프 전송(**재수집본 필수**) |
 | [0003](SPEC-0003-primary-collection.md) | 신규 T1 수집 — **Phase 2** | `deferred` | Stage-1 통과 시에만 |
+| [0004](SPEC-0004-price-local-vars.md) | 가격·국지변수 + **기준선 동결** | `grilled` | 환율 소스 확보 |
 
 ## 의존 관계
 
@@ -39,7 +40,6 @@ Phase 1 ─ SPEC-0001  덤프 적재 (2015~2018 재수집 배치 = 33일 단일 
 
 | 후보 | 내용 | 블로커 |
 |---|---|---|
-| SPEC-0004 | 가격·국지변수 파이프라인 (김프, 업비트 점유율, OHLCV) — Stage 1의 y | 없음 |
 | SPEC-0005 | PIT 유니버스 크롤링 (업비트 상장·상폐 공지) | 없음 |
 | SPEC-0006 | 네이버 데이터랩 채널 (슬랭 검색량) | 없음 |
 | SPEC-0007 | Layer 1 → 크립토 서브코퍼스 필터링·태깅 | SPEC-0003 |
