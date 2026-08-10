@@ -1,0 +1,37 @@
+# 데이터 경로 — 저장소 밖을 가리킨다.
+# 기사 원문은 재배포 불가이므로 절대 repo 안으로 들이지 않는다.
+# 로컬 오버라이드가 필요하면 config/local.yaml (gitignore) 을 만들어 덮어쓴다.
+
+root: ~/data/crypto-regime-kr
+
+layers:
+  # Layer 0 — 원본. 불변. 절대 수정 금지.
+  raw: ${root}/raw
+  #   raw/bigkinds/YYYY/YYYYMMDD.xls   일별 빅카인즈 다운로드 원본
+  #   raw/datalab/                     네이버 데이터랩 응답 원본
+  #   raw/price/                       거래소 OHLCV 원본
+
+  # Layer 1 — 정규화된 기사 테이블 (parquet)
+  parquet: ${root}/parquet
+
+  # Layer 2~3 — 집계 피처 / 회귀 입력 패널
+  db: ${root}/duckdb/corpus.duckdb
+
+  # 감사·검사 시트 (수작업 판정 결과 — 집계만 repo로 환류)
+  audit: ${root}/audit
+
+bigkinds:
+  # 실측 제약 — wiki/concept/빅카인즈스키마.md 참조
+  body_truncation_chars: 200      # 무료 다운로드는 본문 200자 절단
+  free_download_row_cap: 20000    # 1회 다운로드 상한
+  # 주 분석 단위는 본문이 아니라 특성추출(전문 기반 BoW)
+  primary_text_field: 특성추출
+  secondary_text_fields: [제목, 본문]
+  exclude_flag_field: 분석제외 여부
+
+corpus:
+  start_date: 2015-01-01          # 조용한 기저선 확보 목적
+  # 검정별 분석 창은 별도 — 사전등록 문서에 고정한다
+  windows:
+    btc_direction: 2016-01-01     # 한국 거래소 가격 확보 시점
+    cross_section: 2018-01-01     # 알트 유니버스 형성 이후
